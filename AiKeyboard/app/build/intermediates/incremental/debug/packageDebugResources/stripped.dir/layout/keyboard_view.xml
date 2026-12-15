@@ -38,6 +38,10 @@
             android:hint="✦ Ask the AI…" android:inputType="textMultiLine" android:maxLines="4" android:gravity="center_vertical" android:paddingTop="6dp" android:paddingBottom="6dp" />
 
         <!-- ONE button: ↑ = typing goes to the app, ↓ = typing goes to the AI -->
+        <TextView android:id="@+id/btn_scan"
+            android:layout_width="38dp" android:layout_height="30dp" android:layout_marginStart="6dp"
+            android:text="📷" android:textSize="15sp" android:gravity="center"
+            android:background="@drawable/bg_key_special" />
         <TextView android:id="@+id/btn_mode"
             android:layout_width="46dp" android:layout_height="30dp" android:layout_marginStart="6dp"
             android:text="↑" android:textSize="18sp" android:textColor="@color/white" android:gravity="center"
@@ -189,6 +193,31 @@
                 android:paddingStart="8dp" android:paddingEnd="8dp" android:clipToPadding="false" />
         </LinearLayout>
     </FrameLayout>
+
+    <!-- ── PANEL: TEXT READ FROM THE SCREEN ── -->
+    <LinearLayout android:id="@+id/panel_scan"
+        android:layout_width="match_parent" android:layout_height="260dp"
+        android:orientation="vertical" android:visibility="gone" android:background="@color/panel_bg">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="40dp"
+            android:orientation="horizontal" android:gravity="center_vertical"
+            android:paddingStart="8dp" android:paddingEnd="8dp">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:text="Screen text" android:textColor="@color/text_secondary" android:textSize="11sp" />
+            <TextView android:id="@+id/btn_scan_again" android:layout_width="wrap_content" android:layout_height="28dp" android:layout_marginStart="4dp" android:paddingStart="10dp" android:paddingEnd="10dp" android:gravity="center" android:text="Rescan" android:textSize="11sp" android:textColor="@color/text_primary" android:background="@drawable/bg_key_special" />
+            <TextView android:id="@+id/btn_scan_copy" android:layout_width="wrap_content" android:layout_height="28dp" android:layout_marginStart="4dp" android:paddingStart="10dp" android:paddingEnd="10dp" android:gravity="center" android:text="Copy all" android:textSize="11sp" android:textColor="@color/text_primary" android:background="@drawable/bg_key_special" />
+            <TextView android:id="@+id/btn_scan_insert" android:layout_width="wrap_content" android:layout_height="28dp" android:layout_marginStart="4dp" android:paddingStart="10dp" android:paddingEnd="10dp" android:gravity="center" android:text="Insert all" android:textSize="11sp" android:textColor="@color/white" android:background="@drawable/bg_key_accent" />
+            <TextView android:id="@+id/btn_scan_close" android:layout_width="wrap_content" android:layout_height="28dp" android:layout_marginStart="4dp" android:paddingStart="10dp" android:paddingEnd="10dp" android:gravity="center" android:text="✕" android:textSize="11sp" android:textColor="@color/text_primary" android:background="@drawable/bg_key_special" />
+        </LinearLayout>
+        <TextView android:id="@+id/scan_status"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingBottom="4dp"
+            android:textColor="@color/text_secondary" android:textSize="12sp" />
+        <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+            android:padding="8dp" android:clipToPadding="false">
+            <LinearLayout android:id="@+id/scan_list"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+        </ScrollView>
+    </LinearLayout>
 
     <!-- ── KEYS: one custom-drawn view (AOSP/Gboard-style) ── -->
     <com.aikeyboard.keyboard.KeyboardCanvasView

@@ -19,6 +19,9 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.aikeyboard.R
@@ -30,6 +33,9 @@ import com.aikeyboard.data.Note
 import com.aikeyboard.data.PrefsManager
 import com.aikeyboard.notes.NotesAdapter
 import com.aikeyboard.ui.SetupActivity
+import com.aikeyboard.scan.ScanBus
+import com.aikeyboard.scan.ScanCaptureActivity
+import com.aikeyboard.scan.ScanResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -40,7 +46,7 @@ import java.util.concurrent.Executors
 
 class AiKeyboardService : InputMethodService() {
 
-    private enum class Tab { KEYBOARD, AI, NOTES, CLIPBOARD }
+    private enum class Tab { KEYBOARD, AI, NOTES, CLIPBOARD, SCAN }
 
     // ── state ──
     private var currentTab = Tab.KEYBOARD
@@ -133,6 +139,15 @@ class AiKeyboardService : InputMethodService() {
     private lateinit var clipRecycler: RecyclerView
     private lateinit var clipStatus: TextView
     private lateinit var btnClearClip: TextView
+    private lateinit var btnScan: TextView
+    private lateinit var panelScan: View
+    private lateinit var scanList: LinearLayout
+    private lateinit var scanStatus: TextView
+    private lateinit var btnScanAgain: TextView
+    private lateinit var btnScanCopy: TextView
+    private lateinit var btnScanInsert: TextView
+    private lateinit var btnScanClose: TextView
+    private var scanBlocks: List<String> = emptyList()
 
     // ── lifecycle ──
 
@@ -140,12 +155,17 @@ class AiKeyboardService : InputMethodService() {
 
     override fun onCreateInputView(): View {
         rootView = LayoutInflater.from(this).inflate(R.layout.keyboard_view, null)
+        window?.window?.let { win ->
+            WindowCompat.setDecorFitsSystemWindows(win, false)
+        }
+        setupWindowInsets(rootView)
         bindViews()
         setupKeyboard()
         setupToolbar()
         setupAiPanel()
         setupNotesPanel()
         setupClipboardPanel()
+        setupScanPanel()
         initSpell()
         try {
             clipboardManager.addPrimaryClipChangedListener(clipListener)
@@ -153,15 +173,34 @@ class AiKeyboardService : InputMethodService() {
         return rootView
     }
 
+    private fun setupWindowInsets(root: View) {
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val navInsets = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
+            val gestureInsets = insets.getInsets(WindowInsetsCompat.Type.systemGestures())
+            val tappableInsets = insets.getInsets(WindowInsetsCompat.Type.tappableElement())
+            val bottomInset = maxOf(navInsets.bottom, gestureInsets.bottom, tappableInsets.bottom)
+            v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, bottomInset)
+            insets
+        }
+        root.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) {
+                ViewCompat.requestApplyInsets(v)
+            }
+            override fun onViewDetachedFromWindow(v: View) {}
+        })
+    }
+
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         if (!::rootView.isInitialized) return
+        ViewCompat.requestApplyInsets(rootView)
         keysView.haptics = PrefsManager.isVibrationEnabled(this)
         autoCorrectOn = typingPrefs.getBoolean("auto_correct", true)
         spellOn = isSpellField(info)
         canUndoAutoCorrect = false
         resetWord()
-        if (!restarting) { keysView.reset(); showTab(Tab.KEYBOARD) }
+        if (ScanBus.hasPending()) showPendingScan()
+        else if (!restarting) { keysView.reset(); showTab(Tab.KEYBOARD) }
         fetchUserLimits()
     }
 
@@ -179,6 +218,7 @@ class AiKeyboardService : InputMethodService() {
         try {
             clipboardManager.removePrimaryClipChangedListener(clipListener)
         } catch (e: Exception) {}
+        ScanBus.listener = null
         spellExec.shutdownNow()
         scope.cancel()
     }
@@ -206,6 +246,10 @@ class AiKeyboardService : InputMethodService() {
         clipRecycler = id(R.id.clip_recycler)
         clipStatus = id(R.id.clip_status)
         btnClearClip = id(R.id.btn_clear_clip)
+        btnScan = id(R.id.btn_scan); panelScan = id(R.id.panel_scan)
+        scanList = id(R.id.scan_list); scanStatus = id(R.id.scan_status)
+        btnScanAgain = id(R.id.btn_scan_again); btnScanCopy = id(R.id.btn_scan_copy)
+        btnScanInsert = id(R.id.btn_scan_insert); btnScanClose = id(R.id.btn_scan_close)
     }
 
     // ── toolbar, tabs & layout ──
@@ -282,6 +326,9 @@ class AiKeyboardService : InputMethodService() {
         setHeightDp(panelAi, if (typingLocally) 110 else 260)
         setHeightDp(panelNotes, if (typingLocally) 130 else 260)
         setHeightDp(panelClipboard, if (typingLocally) 130 else 260)
+        panelScan.visibility = if (currentTab == Tab.SCAN) View.VISIBLE else View.GONE
+        setHeightDp(panelScan, 260)
+        btnScan.visibility = if (kb) View.VISIBLE else View.GONE
 
         keysView.setReturnGlyph(if (localTarget === promptInput || localTarget === aiInput) "✦" else "↵")
     }
@@ -777,12 +824,16 @@ class AiKeyboardService : InputMethodService() {
 
     private fun scrollAiToBottom() { aiScroll.post { aiScroll.fullScroll(View.FOCUS_DOWN) } }
 
-    private fun copyToClipboard(btn: TextView, text: String) {
+    private fun copyToClipboard(text: String) {
         (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
-            .setPrimaryClip(ClipData.newPlainText("AI reply", text))
+            .setPrimaryClip(ClipData.newPlainText("Copied text", text))
+        toast("Copied")
+    }
+
+    private fun copyToClipboard(btn: TextView, text: String) {
+        copyToClipboard(text)
         btn.text = "✓ copied"
         btn.setTextColor(ContextCompat.getColor(this, R.color.brand_green))
-        toast("Copied")
         btn.postDelayed({
             btn.text = "copy"
             btn.setTextColor(ContextCompat.getColor(this, R.color.brand_accent))
@@ -875,6 +926,65 @@ class AiKeyboardService : InputMethodService() {
         notesListView.visibility = View.VISIBLE
         noteTitleInput.setText(""); noteContentInput.setText("")
         deactivateLocal()
+    }
+
+    // ── scan: read text from the screen (OCR) ──
+
+    private fun setupScanPanel() {
+        btnScan.setOnClickListener { startScan() }
+        btnScanAgain.setOnClickListener { startScan() }
+        btnScanClose.setOnClickListener { showTab(Tab.KEYBOARD) }
+        btnScanCopy.setOnClickListener {
+            if (scanBlocks.isNotEmpty()) copyToClipboard(scanBlocks.joinToString("\n\n"))
+        }
+        btnScanInsert.setOnClickListener {
+            if (scanBlocks.isNotEmpty()) {
+                currentInputConnection?.commitText(scanBlocks.joinToString("\n\n"), 1)
+                showTab(Tab.KEYBOARD)
+            }
+        }
+        ScanBus.listener = { scanArrived() }
+    }
+
+    /** Hide the keyboard (so it isn't in the picture), then open the see-through consent screen. */
+    private fun startScan() {
+        requestHideSelf(0)
+        startActivity(
+            Intent(this, ScanCaptureActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+        )
+    }
+
+    private fun scanArrived() {
+        try { requestShowSelf(0) } catch (e: Exception) { }
+        if (::rootView.isInitialized && isInputViewShown) showPendingScan()
+    }
+
+    private fun showPendingScan() {
+        val r = ScanBus.takePending() ?: return
+        scanBlocks = r.blocks
+        showTab(Tab.SCAN)
+        renderScan(r)
+    }
+
+    private fun renderScan(r: ScanResult) {
+        scanList.removeAllViews()
+        scanStatus.text = r.error ?: "Tap a block to insert it. Long-press to copy."
+        val d = resources.displayMetrics.density
+        for (b in r.blocks) {
+            val tv = TextView(this)
+            tv.text = b
+            tv.textSize = 14f
+            tv.setTextColor(ContextCompat.getColor(this, R.color.text_primary))
+            tv.background = ContextCompat.getDrawable(this, R.drawable.bg_note_card)
+            tv.setPadding((10 * d).toInt(), (10 * d).toInt(), (10 * d).toInt(), (10 * d).toInt())
+            val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            lp.bottomMargin = (6 * d).toInt()
+            tv.layoutParams = lp
+            tv.setOnClickListener { currentInputConnection?.commitText(b, 1); showTab(Tab.KEYBOARD) }
+            tv.setOnLongClickListener { copyToClipboard(b); true }
+            scanList.addView(tv)
+        }
     }
 
     // ── clipboard panel ──

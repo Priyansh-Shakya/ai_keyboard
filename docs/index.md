@@ -1,30 +1,29 @@
 # Privacy Policy for AI Keyboard for Android
 
 **Effective Date:** November 18, 2026  
-**Last Updated:** November 18, 2026  
+**Last Updated:** March 2026  
 
 This Privacy Policy explains how **AI Keyboard for Android** (“the App,” “we,” “us,” or “our”) collects, uses, stores, shares, and protects information when you use our AI-powered Android keyboard application.
 
-The App provides a QWERTY keyboard, an AI chat panel powered by Anthropic’s Claude, and unlimited cloud notes stored through Supabase. The App is offered by an individual developer and is not affiliated with, endorsed by, or sponsored by Anthropic, Google, Supabase, or any other third-party service.
+The App provides a QWERTY keyboard, an AI chat panel powered by Anthropic’s Claude, unlimited cloud notes stored through Supabase, and an on-device Screen Text Scanning (OCR) feature. The App is offered by an individual developer and is not affiliated with, endorsed by, or sponsored by Anthropic, Google, Supabase, or any other third-party service.
 
 By creating an account, enabling the keyboard, or using any feature of the App, you agree to this Privacy Policy. If you do not agree, please do not use the App.
 
 ---
 
-## 1. Important Notice About Keyboard and Clipboard Data
+## 1. Important Notice About Keyboard, Clipboard Data, and Screen Scanning
 
 Because this App is a keyboard, it may process text that you type while using it. This can include messages, passwords, search terms, notes, personal information, and other content entered in other apps.
 
-**We do not sell your typed text, clipboard content, notes, or AI chat conversations.**
+**We do not sell your typed text, clipboard content, notes, screen captures, or AI chat conversations.**
 
-You control what you send to the AI. Text is sent to Claude only when you:
+You control what you send to the AI and when text is scanned:
 
-- Tap the **“Send to AI”** button, or
-- Submit a prompt in the AI Chat Panel.
+- Text is sent to Claude only when you tap the **“Send to AI”** button or submit a prompt in the AI Chat Panel.
+- Text is committed to another app, such as WhatsApp or a web form, only when you tap a suggestion or paste button.
+- A single screen frame is captured for text recognition **only when you tap the “Scan” button** and explicitly confirm Android's screen capture permission. Screen capture is processed 100% on your device, and the screenshot is immediately deleted.
 
-Text is committed to another app, such as WhatsApp or a web form, only when you tap the **“Send to App”** button.
-
-We do **not** use your typed text, clipboard content, notes, or AI conversations for advertising, profiling, or selling to data brokers.
+We do **not** use your typed text, clipboard content, notes, screen captures, or AI conversations for advertising, profiling, or selling to data brokers.
 
 ---
 
@@ -77,7 +76,18 @@ When you use the AI Chat Panel or tap “Send to AI,” we collect and process:
 
 You should not send sensitive personal information to the AI unless you are comfortable with that information being processed by Anthropic.
 
-### 2.5 Technical Information
+### 2.5 Screen Text Scanning (OCR)
+
+The App includes a Screen Text Scanning (OCR) feature that allows you to extract text from your screen (e.g., text inside images or apps where text selection is disabled).
+
+- **How It Works:** When you tap the Scan button, the App requests permission from Android to capture your screen. Upon your explicit consent, the App captures exactly **one single screenshot frame**.
+- **100% On-Device Processing:** The captured image is processed locally on your device using bundled Google ML Kit text recognition models (supporting English, Hinglish, Latin, and Devanagari/Hindi scripts).
+- **Immediate Frame Deletion:** The screenshot frame exists only in temporary RAM while text is extracted, and is **immediately deleted and recycled from memory** as soon as recognition completes (or fails). 
+- **No Cloud Upload or File Storage:** Screenshots captured for OCR are **NEVER saved to your device storage, NEVER sent to any remote server, and NEVER shared with any third party**.
+- **No Continuous Recording:** The App does NOT record your screen continuously or run screen capture in the background. Screen capture is triggered strictly on-demand, one frame at a time per user tap.
+- **System Protection Respect:** The feature fully respects Android system security flags (`FLAG_SECURE`). Protected apps (such as banking apps, password managers, or DRM content) automatically render as a blank black frame to prevent unauthorized scanning.
+
+### 2.6 Technical Information
 
 We may collect limited technical information necessary to operate the App, such as:
 
@@ -98,6 +108,8 @@ The App may request the following Android permissions:
 | **Internet** | To sign in, save and retrieve notes, process AI requests, and sync your account data. |
 | **Notifications** | To show important updates, such as account, note, or app-related notifications. |
 | **Clipboard access** | To let you copy, save, view, and paste text using the App’s clipboard feature. |
+| **Screen Capture (MediaProjection)** | To capture a single instantaneous screenshot frame when you tap "Scan", enabling on-device OCR text recognition. Android asks for your explicit confirmation every time. |
+| **Foreground Service (MediaProjection)** | Required by Android to run the brief single-frame screen text recognition service while displaying an active notification. |
 
 We request permissions only for features that are necessary for the App to function. You can review and change permissions in your Android device settings at any time.
 
@@ -136,6 +148,7 @@ We share information only with the service providers necessary to operate the Ap
 | **Supabase** | Email address, account identifier, authentication data, notes, clipboard items, and related metadata. | Account authentication and secure cloud storage of your notes and clipboard items. |
 | **Anthropic / Claude** | The text you explicitly submit to the AI and related conversation content. | To generate AI responses. |
 | **Google Sign-In** | Google account information that you authorize us to receive. | To allow you to sign in with your Google account. |
+| **Google ML Kit (On-Device)** | None (Processed 100% locally on device). | On-device text recognition for the Screen Scan feature. No images or text data are transmitted to Google servers. |
 
 We do not share your notes, clipboard content, or AI conversations with advertisers, social networks, data brokers, or unrelated third parties.
 
@@ -174,6 +187,8 @@ We retain your information only for as long as necessary to provide the App and 
 | Notes | Retained until you delete them or delete your account. |
 | Clipboard items | Retained until deleted, replaced after reaching the 100-item limit, or your account is deleted. |
 | AI chat content | Retained only as needed to display the conversation and operate the App, subject to Anthropic’s separate retention practices. |
+| Screen capture images | **0 seconds.** Immediately deleted and recycled in memory upon completion of OCR. Never saved to disk or sent to any server. |
+| Scanned text blocks | Retained only in temporary device memory (RAM) while the Scan panel is open, until cleared or the keyboard is closed. |
 | Technical or support records | Retained only as necessary for security, support, legal compliance, or abuse prevention. |
 
 ### 7.1 Deleting Notes and Clipboard Items

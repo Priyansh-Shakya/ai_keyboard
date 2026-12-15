@@ -58,6 +58,21 @@ public final class KeyboardViewBinding implements ViewBinding {
   public final TextView btnSaveNote;
 
   @NonNull
+  public final TextView btnScan;
+
+  @NonNull
+  public final TextView btnScanAgain;
+
+  @NonNull
+  public final TextView btnScanClose;
+
+  @NonNull
+  public final TextView btnScanCopy;
+
+  @NonNull
+  public final TextView btnScanInsert;
+
+  @NonNull
   public final TextView btnSendAi;
 
   @NonNull
@@ -103,7 +118,16 @@ public final class KeyboardViewBinding implements ViewBinding {
   public final FrameLayout panelNotes;
 
   @NonNull
+  public final LinearLayout panelScan;
+
+  @NonNull
   public final EditText promptInput;
+
+  @NonNull
+  public final LinearLayout scanList;
+
+  @NonNull
+  public final TextView scanStatus;
 
   @NonNull
   public final TextView sug1;
@@ -139,7 +163,9 @@ public final class KeyboardViewBinding implements ViewBinding {
       @NonNull EditText aiInput, @NonNull TextView aiLimitBadge, @NonNull LinearLayout aiLoading,
       @NonNull LinearLayout aiMessagesContainer, @NonNull ScrollView aiScroll,
       @NonNull TextView btnCancelNote, @NonNull TextView btnClearClip, @NonNull TextView btnMode,
-      @NonNull TextView btnNewNote, @NonNull TextView btnSaveNote, @NonNull TextView btnSendAi,
+      @NonNull TextView btnNewNote, @NonNull TextView btnSaveNote, @NonNull TextView btnScan,
+      @NonNull TextView btnScanAgain, @NonNull TextView btnScanClose, @NonNull TextView btnScanCopy,
+      @NonNull TextView btnScanInsert, @NonNull TextView btnSendAi,
       @NonNull TextView btnUseResponse, @NonNull RecyclerView clipRecycler,
       @NonNull TextView clipStatus, @NonNull LinearLayout keyboardRoot,
       @NonNull KeyboardCanvasView keysView, @NonNull EditText noteContentInput,
@@ -147,10 +173,11 @@ public final class KeyboardViewBinding implements ViewBinding {
       @NonNull LinearLayout notesListView, @NonNull RecyclerView notesRecycler,
       @NonNull TextView notesStatus, @NonNull LinearLayout panelAi,
       @NonNull FrameLayout panelClipboard, @NonNull FrameLayout panelNotes,
-      @NonNull EditText promptInput, @NonNull TextView sug1, @NonNull TextView sug2,
-      @NonNull TextView sug3, @NonNull LinearLayout suggestionBar, @NonNull TextView tabAi,
-      @NonNull TextView tabClipboard, @NonNull LinearLayout tabGroup, @NonNull TextView tabKeyboard,
-      @NonNull TextView tabNotes, @NonNull LinearLayout toolbar) {
+      @NonNull LinearLayout panelScan, @NonNull EditText promptInput,
+      @NonNull LinearLayout scanList, @NonNull TextView scanStatus, @NonNull TextView sug1,
+      @NonNull TextView sug2, @NonNull TextView sug3, @NonNull LinearLayout suggestionBar,
+      @NonNull TextView tabAi, @NonNull TextView tabClipboard, @NonNull LinearLayout tabGroup,
+      @NonNull TextView tabKeyboard, @NonNull TextView tabNotes, @NonNull LinearLayout toolbar) {
     this.rootView = rootView;
     this.aiInfoCard = aiInfoCard;
     this.aiInput = aiInput;
@@ -163,6 +190,11 @@ public final class KeyboardViewBinding implements ViewBinding {
     this.btnMode = btnMode;
     this.btnNewNote = btnNewNote;
     this.btnSaveNote = btnSaveNote;
+    this.btnScan = btnScan;
+    this.btnScanAgain = btnScanAgain;
+    this.btnScanClose = btnScanClose;
+    this.btnScanCopy = btnScanCopy;
+    this.btnScanInsert = btnScanInsert;
     this.btnSendAi = btnSendAi;
     this.btnUseResponse = btnUseResponse;
     this.clipRecycler = clipRecycler;
@@ -178,7 +210,10 @@ public final class KeyboardViewBinding implements ViewBinding {
     this.panelAi = panelAi;
     this.panelClipboard = panelClipboard;
     this.panelNotes = panelNotes;
+    this.panelScan = panelScan;
     this.promptInput = promptInput;
+    this.scanList = scanList;
+    this.scanStatus = scanStatus;
     this.sug1 = sug1;
     this.sug2 = sug2;
     this.sug3 = sug3;
@@ -284,6 +319,36 @@ public final class KeyboardViewBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.btn_scan;
+      TextView btnScan = ViewBindings.findChildViewById(rootView, id);
+      if (btnScan == null) {
+        break missingId;
+      }
+
+      id = R.id.btn_scan_again;
+      TextView btnScanAgain = ViewBindings.findChildViewById(rootView, id);
+      if (btnScanAgain == null) {
+        break missingId;
+      }
+
+      id = R.id.btn_scan_close;
+      TextView btnScanClose = ViewBindings.findChildViewById(rootView, id);
+      if (btnScanClose == null) {
+        break missingId;
+      }
+
+      id = R.id.btn_scan_copy;
+      TextView btnScanCopy = ViewBindings.findChildViewById(rootView, id);
+      if (btnScanCopy == null) {
+        break missingId;
+      }
+
+      id = R.id.btn_scan_insert;
+      TextView btnScanInsert = ViewBindings.findChildViewById(rootView, id);
+      if (btnScanInsert == null) {
+        break missingId;
+      }
+
       id = R.id.btn_send_ai;
       TextView btnSendAi = ViewBindings.findChildViewById(rootView, id);
       if (btnSendAi == null) {
@@ -370,9 +435,27 @@ public final class KeyboardViewBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.panel_scan;
+      LinearLayout panelScan = ViewBindings.findChildViewById(rootView, id);
+      if (panelScan == null) {
+        break missingId;
+      }
+
       id = R.id.prompt_input;
       EditText promptInput = ViewBindings.findChildViewById(rootView, id);
       if (promptInput == null) {
+        break missingId;
+      }
+
+      id = R.id.scan_list;
+      LinearLayout scanList = ViewBindings.findChildViewById(rootView, id);
+      if (scanList == null) {
+        break missingId;
+      }
+
+      id = R.id.scan_status;
+      TextView scanStatus = ViewBindings.findChildViewById(rootView, id);
+      if (scanStatus == null) {
         break missingId;
       }
 
@@ -438,10 +521,12 @@ public final class KeyboardViewBinding implements ViewBinding {
 
       return new KeyboardViewBinding((LinearLayout) rootView, aiInfoCard, aiInput, aiLimitBadge,
           aiLoading, aiMessagesContainer, aiScroll, btnCancelNote, btnClearClip, btnMode,
-          btnNewNote, btnSaveNote, btnSendAi, btnUseResponse, clipRecycler, clipStatus,
-          keyboardRoot, keysView, noteContentInput, noteTitleInput, notesEditView, notesListView,
-          notesRecycler, notesStatus, panelAi, panelClipboard, panelNotes, promptInput, sug1, sug2,
-          sug3, suggestionBar, tabAi, tabClipboard, tabGroup, tabKeyboard, tabNotes, toolbar);
+          btnNewNote, btnSaveNote, btnScan, btnScanAgain, btnScanClose, btnScanCopy, btnScanInsert,
+          btnSendAi, btnUseResponse, clipRecycler, clipStatus, keyboardRoot, keysView,
+          noteContentInput, noteTitleInput, notesEditView, notesListView, notesRecycler,
+          notesStatus, panelAi, panelClipboard, panelNotes, panelScan, promptInput, scanList,
+          scanStatus, sug1, sug2, sug3, suggestionBar, tabAi, tabClipboard, tabGroup, tabKeyboard,
+          tabNotes, toolbar);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));
