@@ -1,162 +1,103 @@
-# ✦ AI Keyboard for Android
+# ✦ Type AI – Keyboard Assistant for Android
 
-An AI-powered Android keyboard with a built-in Claude AI chat panel and unlimited cloud notes — all inside the keyboard itself.
+[![Get it on Google Play](https://img.shields.io/badge/Google%20Play-Get%20it%20on-brightgreen?style=for-the-badge&logo=google-play)](https://play.google.com/store/apps/details?id=com.drdwarfstudios.ai_keyboard)
 
----
-
-## Features
-
-| Feature | Description |
-|---|---|
-| ⌨️ Full keyboard | QWERTY + symbols, shift, delete |
-| ↑ Send to App | Commits typed text to WhatsApp, forms, etc. |
-| ↓ Send to AI | Sends typed text directly to Claude as a prompt |
-| ✦ AI Chat Panel | Full conversational Claude AI inside the keyboard |
-| 📋 Notes Panel | Unlimited cloud notes stored in Supabase |
-| 🚀 One-tap paste | Tap ↑ on any note to instantly insert it |
+An AI-powered Android keyboard that brings intelligence and productivity right where you type.  
+Ever been filling out a form and needed to ask AI something? You switch apps, get your answer, come back… and boom! Your form reloads. Especially frustrating on low-RAM devices. **Type AI solves this!**
 
 ---
 
-## Setup Instructions
+# ✨ Features
 
-### Step 1 — Prerequisites
+## ✦ Built-in AI Chat
 
-- Android Studio (latest stable)
-- Android device or emulator running Android 8.0+ (API 26+)
-- An Anthropic API key: https://console.anthropic.com
-- A free Supabase account: https://supabase.com
-
----
-
-### Step 2 — Supabase Database
-
-1. Go to **supabase.com** → Create a new project
-2. Once created, go to **SQL Editor** → **New Query**
-3. Paste the entire contents of `supabase_setup.sql` and click **Run**
-4. Go to **Project Settings → API** and copy:
-   - **Project URL** (looks like: `https://xxxx.supabase.co`)
-   - **anon / public** key (long JWT string)
+Chat with AI (powered by Anthropic’s Claude) directly inside your keyboard. 
+- No app switching required
+- One-tap paste to insert AI responses into your active text field
+- Persistent session chat history
 
 ---
 
-### Step 3 — Build the App
+## 📋 100-Item Clipboard
 
-1. Open Android Studio
-2. **File → Open** → select the `AiKeyboard` folder
-3. Wait for Gradle sync to complete
-4. Click **Run ▶** (or `Shift+F10`) to build and install on your device
-
----
-
-### Step 4 — Configure the App
-
-1. Open the **AI Keyboard** app on your device
-2. Enter your **Anthropic API key**
-3. Enter your **Supabase URL** and **Anon Key**
-4. Tap **Save Settings**
-5. Tap **Enable Keyboard** → find "AI Keyboard" in the list → toggle it ON
-6. Tap **Set as Default** → select "AI Keyboard"
+Store up to 100 copied items right inside your keyboard with no automatic expiry.
+- Instant access to recent copies
+- Clean and distraction-free clipboard history management
+- One-tap paste into any app
 
 ---
 
-## How to Use
+## ☁️ Cloud Sync Notes
 
-### Keyboard Tab (⌨)
-- Type normally — text appears in the app you're using
-- **↑ button** — sends the enter/submit action (like pressing Send in WhatsApp)
-- **↓ button** — takes your current text and sends it to Claude as a prompt, switching to the AI panel
-
-### AI Chat Tab (✦)
-- Chat directly with Claude
-- Tap **📋** to insert Claude's last response into your current text field
-- Tap **copy** under any AI bubble to insert that message
-- Chat history persists during the keyboard session
-
-### Notes Tab (📋)
-- Tap **+ New** to create a note
-- Add a title and paste any content (scripts, cheat codes, templates, etc.)
-- Tap **↑** on any note to instantly insert it into your current text field
-- Notes sync to Supabase — available on any device, never expire, no limits
+Save and access your notes directly from your keyboard, backed securely by Supabase.
+- Create, view, and manage notes on the go
+- Seamless cloud synchronization across your devices
+- Instant insertion into any text field
 
 ---
 
-## Architecture
+## 📷 Scan Screen (OCR)
 
-```
-AiKeyboard/
-├── app/src/main/
-│   ├── java/com/aikeyboard/
-│   │   ├── keyboard/
-│   │   │   └── AiKeyboardService.kt   ← The IME service (main keyboard logic)
-│   │   ├── ai/
-│   │   │   └── ClaudeClient.kt        ← Anthropic API calls
-│   │   ├── data/
-│   │   │   ├── Models.kt              ← Note, ChatMessage data classes
-│   │   │   ├── PrefsManager.kt        ← Encrypted API key storage
-│   │   │   └── SupabaseRepository.kt  ← Notes CRUD via Supabase REST API
-│   │   ├── notes/
-│   │   │   └── NotesAdapter.kt        ← RecyclerView adapter for notes list
-│   │   └── ui/
-│   │       └── SetupActivity.kt       ← Settings/onboarding screen
-│   └── res/
-│       ├── layout/
-│       │   ├── keyboard_view.xml      ← Full keyboard + all panels
-│       │   ├── item_note.xml          ← Note list item
-│       │   ├── item_ai_bubble.xml     ← AI chat bubble
-│       │   └── activity_setup.xml    ← Setup screen
-│       └── ...
-├── supabase_setup.sql                 ← Run this in Supabase SQL Editor
-└── README.md
-```
+Extract and copy text directly from your screen instantly.
+- Powered by on-device Google ML Kit text recognition
+- Processes 100% locally on your device with immediate frame deletion
+- Full respect for Android system security flags (`FLAG_SECURE`)
 
 ---
 
-## Customization
+## ⚡ One-Click Access
 
-### Change AI model
-In `ClaudeClient.kt`, change `MODEL`:
-```kotlin
-const val MODEL = "claude-haiku-4-5-20251001"   // Fast, cheap (default)
-// const val MODEL = "claude-sonnet-4-6"         // More capable, slower
-```
-
-### Change AI personality
-Edit `SYSTEM_PROMPT` in `ClaudeClient.kt` to customize how Claude responds.
-
-### Colors / Theme
-All colors are in `res/values/colors.xml`. The app uses a dark purple theme by default.
+Get text, notes, and AI responses into your text field with a single tap.
+- Switch between keyboard, notes, and AI panels effortlessly
+- Less app switching. Less frustration. More productivity.
 
 ---
 
-## Privacy Note
+# 🚀 How to Setup & Use
 
-This keyboard only sends text to the Anthropic API when you **explicitly tap ↓** or the **Send** button in the AI panel. It does **not** log or transmit keystrokes passively. Your API keys are stored using Android's `EncryptedSharedPreferences`.
+1. **Download & Install:** Download [Type AI](https://play.google.com/store/apps/details?id=com.drdwarfstudios.ai_keyboard) from the Google Play Store.
+2. **Account Setup:** Open the app and log in or sign up.
+3. **Enable Keyboard:** Tap the **"Enable Keyboard"** button in the app, which will take you directly to your device's keyboard settings. Toggle **Type AI** ON.
+4. **Set as Default / Switch:** Make Type AI your default keyboard or easily switch to it using the keyboard switcher icon provided by Android whenever you type.
+
+---
+
+# 🔒 Privacy & Security
+
+- **Controlled AI Sharing:** Text is sent to Claude only when you tap the "Send to AI" button or submit a prompt in the AI Chat Panel.
+- **On-Device OCR:** Screen text scanning processes locally on your device. Captured frames are immediately deleted from RAM and never stored or sent to remote servers.
+- **No Data Selling:** We do not sell your typed text, clipboard content, notes, screen captures, or AI chat conversations.
+- **Secure Cloud Storage:** User authentication and cloud notes/clipboard syncing are secured via Supabase with HTTPS/TLS encryption.
 
 ---
 
-## Troubleshooting
+# 🛠️ Tech Stack
 
-| Problem | Solution |
-|---|---|
-| Keyboard doesn't appear | Go to Settings → Language & Input → enable AI Keyboard |
-| AI returns error | Check your Anthropic API key in the app settings |
-| Notes not loading | Verify Supabase URL and anon key; check you ran the SQL setup |
-| Build fails | Make sure you're using Android Studio Hedgehog or newer |
-
-
-
-
-
-
-
-
-
+- Kotlin
+- Supabase (Auth & Cloud Database)
+- Anthropic Claude API
+- Google ML Kit (On-Device OCR)
+- Android Input Method Framework (IME)
 
 ---
-Internal Dev Notes:
-- Backend is hosted on render (shakyageneral@gmail.com)
-- Supabase , google cloud console projects are on main (priyanshartshakya@gmail.com)
 
+# 🎯 Purpose
 
-Production server URL:
-https://ai-keyboard-3npm.onrender.com/
+Type AI was built to solve the friction of multitasking on mobile devices.
+
+Instead of constantly switching between apps to fetch information or ask AI, the app focuses on:
+- In-place productivity
+- Seamless AI integration
+- Smart clipboard & note management
+- Zero friction workflows
+
+---
+
+# 🚀 Planned Improvements
+
+- AI task prioritization and summaries
+- Rich text formatting support
+- Multi-language translation support
+- Custom themes and accent colors
+- Advanced OCR capabilities for handwriting and multiple scripts
+- Offline mode enhancements with local caching
